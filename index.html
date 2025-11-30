@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pseudo Trenches | SIMULATED CHAOS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&display=swap" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lightweight-charts@3.8.0/dist/lightweight-charts.standalone.production.js"></script>
+    
+    <style>
+        :root {
+            --bg: #050505;
+            --panel: #111;
+            --border: #333;
+            --green: #00ff41;
+            --red: #ff0033;
+            --text: #eee;
+            --mono: 'JetBrains Mono', monospace;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        header {
+            height: 50px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+              font-family: "Saira Stencil One", sans-serif;
+
+            justify-content: space-between;
+            padding: 0 20px;
+        }
+        .logo { font-weight: 800; letter-spacing: -1px; font-size: 18px; color: #fff; text-transform: uppercase; }
+        .logo span { color: var(--green); }
+        
+        .status-dot {
+            height: 8px; width: 8px; background: var(--green); border-radius: 50%; display: inline-block;
+            box-shadow: 0 0 10px var(--green); animation: pulse 1s infinite;
+        }
+
+        /* LAYOUT */
+        .main-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            grid-template-rows: 1fr;
+            overflow: hidden;
+        }
+
+        /* LEFT: CHART */
+        .chart-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+        }
+        
+        .chart-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            background: rgba(255,255,255,0.02);
+        }
+        .big-price { font-family: var(--mono); font-size: 28px; font-weight: 700; color: var(--green); }
+        .pair-name { font-size: 14px; color: #666; font-weight: 600; }
+
+        #tv-chart { flex: 1; width: 100%; height: 100%; }
+
+        /* RIGHT: SIDEBAR */
+        .sidebar {
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* SECTIONS */
+        .section {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        /* CONCEPT BOX */
+        .concept-box {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #aaa;
+        }
+        .concept-highlight { color: #fff; font-weight: 600; }
+        
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        .mission-logo {
+            max-width: 250px;
+            height: auto;
+            filter: drop-shadow(0 0 8px rgba(0, 255, 65, 0.3));
+        }
+
+        .twitter-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            background: #1DA1F2;
+            color: #fff;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-top: 15px;
+            font-size: 13px;
+            transition: opacity 0.2s;
+        }
+        .twitter-btn:hover { opacity: 0.8; }
+
+        /* STATS */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .stat-item h4 { margin: 0; font-size: 10px; color: #555; text-transform: uppercase; }
+        .stat-item p { margin: 2px 0 0; font-family: var(--mono); font-size: 15px; font-weight: 600; }
+
+        /* LOGS */
+        .log-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 200px;
+        }
+        .logs-wrapper {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .log-row {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--mono);
+            font-size: 11px;
+            padding: 4px 20px;
+            animation: fadeIn 0.2s;
+        }
+        .log-row.buy { color: var(--green); background: linear-gradient(90deg, rgba(0,255,65,0.05) 0%, transparent 100%); }
+        .log-row.sell { color: var(--red); background: linear-gradient(90deg, rgba(255,0,51,0.05) 0%, transparent 100%); }
+        .wallet-id { opacity: 0.5; }
+
+        @keyframes pulse { 50% { opacity: 0.3; } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+
+        /* Responsive */
+        @media (max-width: 800px) {
+            .main-grid { grid-template-columns: 1fr; grid-template-rows: 50vh 1fr; }
+            .chart-container { border-right: none; border-bottom: 1px solid var(--border); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">PSEUDO<span>TRENCHES</span></div>
+        <div style="font-size:12px; font-family:var(--mono); display:flex; gap:10px; align-items:center;">
+            <span>SYSTEM: ONLINE</span>
+            <div class="status-dot"></div>
+        </div>
+    </header>
+
+    <div class="main-grid">
+        <!-- CHART -->
+        <div class="chart-container">
+            <div class="chart-header">
+                <div>
+                    <div class="pair-name">PSEUDO / SOL</div>
+                    <div id="price" class="big-price">0.00042000</div>
+                </div>
+                <div style="text-align:right">
+                    <div class="pair-name">24H CHANGE</div>
+                    <div id="pct-change" style="color:var(--green); font-family:var(--mono)">+420.69%</div>
+                </div>
+            </div>
+            <div id="tv-chart"></div>
+        </div>
+
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            
+            <!-- 1. CONCEPT SECTION -->
+            <div class="section">
+                <div class="section-title">Mission Brief</div>
+                <div class="logo-container">
+                    <img src="Emigrate.png" alt="Pseudo Trenches Logo" class="mission-logo">
+                </div>
+                <div class="concept-box">
+                    <span class="concept-highlight">The Concept:</span>
+                    This terminal is a simulation. The candles are random. The volume is fake. But the dopamine is real. 
+                    <br><br>
+                    Everything you see is mathematically generated chaos designed to test your emotional resilience.
+                </div>
+                <a href="https://twitter.com/PseudoTrenches" target="_blank" class="twitter-btn">
+                    Follow @PseudoTrenches
+                </a>
+            </div>
+
+            <!-- 2. STATS SECTION -->
+            <div class="section">
+                <div class="section-title">Live Metrics</div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <h4>Market Cap</h4>
+                        <p id="mcap">$4.2K</p>
+                    </div>
+                    <div class="stat-item">
+                        <h4>Volume</h4>
+                        <p id="vol">$8,902</p>
+                    </div>
+                    <div class="stat-item">
+                        <h4>Holders</h4>
+                        <p>321</p>
+                    </div>
+                    <div class="stat-item">
+                        <h4>Makers</h4>
+                        <p>42</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. LOGS SECTION -->
+            <div class="log-container">
+                <div style="padding: 15px 20px 5px; font-size:11px; color:#666; font-weight:700; text-transform:uppercase;">Order Feed</div>
+                <div class="logs-wrapper" id="log-feed"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- SETUP ---
+        const container = document.getElementById('tv-chart');
+        const chart = LightweightCharts.createChart(container, {
+            layout: { backgroundColor: '#050505', textColor: '#888' },
+            grid: { vertLines: { color: '#1a1a1a' }, horzLines: { color: '#1a1a1a' } },
+            crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+            timeScale: { timeVisible: true, secondsVisible: true },
+            rightPriceScale: { 
+                borderColor: '#333', 
+                autoScale: true, // IMPORTANT: Allows chart to zoom in/out automatically
+                scaleMargins: { top: 0.2, bottom: 0.2 }
+            },
+        });
+
+        const series = chart.addCandlestickSeries({
+            upColor: '#00ff41', downColor: '#ff0033',
+            wickUpColor: '#00ff41', wickDownColor: '#ff0033',
+            borderVisible: false,
+            priceFormat: { type: 'price', precision: 8, minMove: 0.00000001 }
+        });
+
+        // --- HISTORY GENERATION ---
+        let price = 0.00042;
+        let time = Math.floor(Date.now() / 1000) - 1000;
+        const data = [];
+        
+        for (let i = 0; i < 1000; i++) {
+            time++;
+            // Create jagged history
+            let change = (Math.random() - 0.5) * (price * 0.02); 
+            price += change;
+            if(price < 0.0000001) price = 0.0000001;
+            
+            data.push({
+                time: time,
+                open: price,
+                high: price * 1.01,
+                low: price * 0.99,
+                close: price + ((Math.random()-0.5) * price * 0.01)
+            });
+            price = data[data.length-1].close;
+        }
+        series.setData(data);
+
+        // --- THE CHAOS ENGINE v2 ---
+        let lastClose = price;
+        let currentBar = { time: Math.floor(Date.now()/1000), open: lastClose, high: lastClose, low: lastClose, close: lastClose };
+        
+        // State Variables
+        let marketMood = 'NEUTRAL'; // NEUTRAL, PUMP, DUMP, CRASH
+        let trendStrength = 0;
+        let volatility = 0.002;
+        let moodTimer = 0;
+
+        setInterval(() => {
+            const now = Math.floor(Date.now() / 1000);
+
+            // 1. CHANGE MOOD RANDOMLY (Avoids "Same Pattern" bug)
+            moodTimer--;
+            if (moodTimer <= 0) {
+                const roll = Math.random();
+                if (roll < 0.4) {
+                    marketMood = 'NEUTRAL';
+                    trendStrength = 0;
+                    volatility = 0.001;
+                    moodTimer = 50;
+                } else if (roll < 0.7) {
+                    marketMood = 'PUMP';
+                    trendStrength = 0.005; // Strong Up push
+                    volatility = 0.005;
+                    moodTimer = 40 + Math.random() * 40;
+                } else if (roll < 0.9) {
+                    marketMood = 'DUMP';
+                    trendStrength = -0.004; // Strong Down push
+                    volatility = 0.005;
+                    moodTimer = 30 + Math.random() * 30;
+                } else {
+                    marketMood = 'CRASH'; // The logic you wanted for "going down"
+                    trendStrength = -0.015; // Massive Down push
+                    volatility = 0.02; // Extreme Chaos
+                    moodTimer = 20; // Short bursts
+                }
+            }
+
+            // 2. PHYSICS CALCULATION
+            // Base Percentage Move
+            let percentMove = (Math.random() - 0.5) * volatility;
+            
+            // Add Trend Bias
+            percentMove += trendStrength;
+
+            // Random "Whale" Spikes (Ignore trend, just pure chaos)
+            if(Math.random() > 0.95) {
+                percentMove *= 5; // 5x multiplication of move
+            }
+
+            // Apply Move
+            let change = lastClose * percentMove;
+            let newPrice = lastClose + change;
+
+            // Hard Floor (Can't go negative)
+            if(newPrice < 0.00000001) newPrice = 0.00000001;
+
+            // 3. UPDATE CANDLE
+            if (now > currentBar.time) {
+                currentBar = {
+                    time: now,
+                    open: lastClose,
+                    high: lastClose,
+                    low: lastClose,
+                    close: lastClose
+                };
+            }
+            
+            currentBar.close = newPrice;
+            if (newPrice > currentBar.high) currentBar.high = newPrice;
+            if (newPrice < currentBar.low) currentBar.low = newPrice;
+            
+            series.update(currentBar);
+            lastClose = newPrice;
+
+            // 4. UI UPDATE
+            updateUI(newPrice, currentBar.open);
+
+        }, 50); // 50ms = 20 FPS (Very fast updates)
+
+        // --- UI HELPERS ---
+        const ui = {
+            price: document.getElementById('price'),
+            pct: document.getElementById('pct-change'),
+            mcap: document.getElementById('mcap'),
+            vol: document.getElementById('vol'),
+            logs: document.getElementById('log-feed')
+        };
+
+        let currentVol = 8902;
+
+        function updateUI(p, open) {
+            ui.price.innerText = p.toFixed(8);
+            const isGreen = p >= open;
+            ui.price.style.color = isGreen ? '#00ff41' : '#ff0033';
+            ui.pct.style.color = isGreen ? '#00ff41' : '#ff0033';
+            ui.pct.innerText = isGreen ? '+420.69%' : '-69.42%'; // Fake static pct for memes
+
+            // Mcap logic
+            const mc = p * 10000000; // 10M supply
+            ui.mcap.innerText = mc > 1000 ? `$${(mc/1000).toFixed(1)}K` : `$${mc.toFixed(0)}`;
+
+            // Volume Logic
+            if(Math.random() > 0.9) {
+                currentVol += Math.random() * 50;
+                ui.vol.innerText = '$' + Math.floor(currentVol).toLocaleString();
+            }
+
+            // Log Logic: More logs if volatility is high
+            const threshold = marketMood === 'NEUTRAL' ? 0.9 : 0.6;
+            if(Math.random() > threshold) {
+                addLog(p, isGreen);
+            }
+        }
+
+        function addLog(p, isUp) {
+            // If crashing, force sells. If pumping, force buys.
+            let type = isUp ? 'buy' : 'sell';
+            if(marketMood === 'CRASH') type = 'sell';
+            if(marketMood === 'PUMP' && Math.random() > 0.3) type = 'buy';
+
+            const amt = (Math.random() * 10).toFixed(2);
+            const wallet = '0x' + Math.floor(Math.random()*16777215).toString(16).padEnd(4,'0').substring(0,4);
+            
+            const div = document.createElement('div');
+            div.className = `log-row ${type}`;
+            div.innerHTML = `
+                <span class="wallet-id">${wallet}..</span>
+                <span>${type.toUpperCase()} ${amt} SOL</span>
+            `;
+            
+            ui.logs.prepend(div);
+            if(ui.logs.children.length > 20) ui.logs.lastElementChild.remove();
+        }
+
+        // Resize
+        window.addEventListener('resize', () => {
+            chart.applyOptions({ width: container.clientWidth, height: container.clientHeight });
+        });
+    </script>
+</body>
+</html>
